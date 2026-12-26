@@ -85,8 +85,9 @@ Your own plate, the personal resource display, stays Blizzard's.
   online, map coordinates, XP per hour, mana regen, fps, latency and the
   clock, each placed on the left, center or right (or hidden) and
   reorderable, with adjustable spacing
-- Hover a readout for details: gold on all your characters and gained this
-  session, each bag's space, which items need repair, who's online and
+- Hover a readout for details: gold on all your characters, and this
+  session's gold, looted items (at Auctionator's price if you have it,
+  else the vendor's) and gain per hour, each bag's space, which items need repair, who's online and
   where, time to level, addon memory use, local and realm time
 - Click one to open the matching window: bags, character, friends, guild,
   world map, clock options

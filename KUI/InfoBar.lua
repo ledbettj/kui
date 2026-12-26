@@ -89,12 +89,110 @@ end
 -- Gold on every character, kept account-wide: KUIDB.gold[name]
 ---------------------------------------------------------------------------
 
-local sessionStartMoney
+local sessionStartMoney, sessionStartTime
+local looted = {} -- item link -> count looted this session
+local sold = {} -- item ID -> { link -> count } taken off looted at this vendor
+local bagCounts = {} -- item ID -> count in the bags at the last check, at a vendor
+
+local function ResetGold()
+	sessionStartMoney, sessionStartTime = GetMoney(), GetTime()
+	wipe(looted)
+	wipe(sold)
+	wipe(bagCounts)
+end
 
 local function SaveGold()
 	KUIDB.gold = KUIDB.gold or {}
 	local _, class = UnitClass("player")
 	KUIDB.gold[ns.charKey] = { money = GetMoney(), class = class }
+end
+
+-- Items looted, read from the loot chat lines ("You receive loot: [x]x3.").
+-- Only the player's own loot; quest rewards, purchases and crafts print other
+-- lines and aren't counted. A loot line that arrives secret (possible while
+-- restricted, e.g. in an encounter) is skipped.
+local function LootPattern(fmt)
+	return "^" .. fmt:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0"):gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)") .. "$"
+end
+local LOOT_MULTIPLE = LootPattern(LOOT_ITEM_SELF_MULTIPLE)
+local LOOT_SINGLE = LootPattern(LOOT_ITEM_SELF)
+
+local lootFrame = CreateFrame("Frame")
+lootFrame:RegisterEvent("CHAT_MSG_LOOT")
+lootFrame:SetScript("OnEvent", function(_, _, text)
+	if ns.IsSecret(text) then return end
+	local link, count = text:match(LOOT_MULTIPLE)
+	if not link then link, count = text:match(LOOT_SINGLE), 1 end
+	if not link or not link:find("|Hitem:") then return end
+	looted[link] = (looted[link] or 0) + tonumber(count)
+end)
+
+-- Selling looted items would count them twice, as gold gained and as items
+-- looted. At a vendor, when a looted item's count in the bags drops, that
+-- many come off the loot list; buying them back puts them on again.
+local function ItemID(link)
+	return tonumber(link:match("item:(%d+)"))
+end
+
+-- Moves up to n of an item from one link -> count table to another
+local function MoveItems(id, n, from, to)
+	for link, count in pairs(from) do
+		if n == 0 then return end
+		if ItemID(link) == id then
+			local moved = math.min(n, count)
+			from[link] = count > moved and count - moved or nil
+			to[link] = (to[link] or 0) + moved
+			n = n - moved
+		end
+	end
+end
+
+local function CheckSales()
+	for id, before in pairs(bagCounts) do
+		local now = C_Item.GetItemCount(id)
+		if now < before then
+			sold[id] = sold[id] or {}
+			MoveItems(id, before - now, looted, sold[id])
+		elseif now > before and sold[id] then
+			MoveItems(id, now - before, sold[id], looted)
+		end
+		bagCounts[id] = now
+	end
+end
+
+local vendorFrame = CreateFrame("Frame")
+vendorFrame:RegisterEvent("MERCHANT_SHOW")
+vendorFrame:RegisterEvent("MERCHANT_CLOSED")
+vendorFrame:SetScript("OnEvent", function(self, event)
+	if event == "MERCHANT_SHOW" then
+		wipe(sold)
+		wipe(bagCounts)
+		for link in pairs(looted) do
+			local id = ItemID(link)
+			bagCounts[id] = C_Item.GetItemCount(id)
+		end
+		self:RegisterEvent("BAG_UPDATE_DELAYED")
+	else
+		CheckSales()
+		if event == "MERCHANT_CLOSED" then self:UnregisterEvent("BAG_UPDATE_DELAYED") end
+	end
+end)
+
+-- An item's worth: Auctionator's last auction price if it has one, else
+-- what a vendor pays. Soulbound items have no auction price, so they fall
+-- back to vendor.
+local function ItemValue(link)
+	local api = Auctionator and Auctionator.API and Auctionator.API.v1
+	local price = api and api.GetAuctionPriceByItemLink(addonName, link)
+	return price or select(11, C_Item.GetItemInfo(link)) or 0
+end
+
+local function LootedValue()
+	local value = 0
+	for link, count in pairs(looted) do
+		value = value + ItemValue(link) * count
+	end
+	return value
 end
 
 local goldList = {}
@@ -117,10 +215,23 @@ local function GoldTooltip(tt)
 	end
 
 	local change = GetMoney() - (sessionStartMoney or GetMoney())
+	local items = LootedValue()
+	if change == 0 and items == 0 then return end
+	local elapsed = GetTime() - (sessionStartTime or GetTime())
+	tt:AddLine(" ")
+	tt:AddDoubleLine("This session", SecondsToTime(elapsed), 1, 0.82, 0, 1, 1, 1)
 	if change ~= 0 then
-		tt:AddLine(" ")
-		tt:AddDoubleLine(change > 0 and "Gained this session" or "Spent this session",
-			CoinText(math.abs(change)), 1, 0.82, 0, 1, 1, 1)
+		tt:AddDoubleLine(change > 0 and "Gold gained" or "Gold spent", CoinText(math.abs(change)),
+			1, 1, 1, 1, 1, 1)
+	end
+	if items > 0 then
+		tt:AddDoubleLine("Items looted", CoinText(math.floor(items)), 1, 1, 1, 1, 1, 1)
+	end
+	-- Under a minute the rate is mostly noise from the first loot or repair
+	if elapsed >= 60 then
+		local net = change + items
+		tt:AddDoubleLine(net >= 0 and "Gained per hour" or "Spent per hour",
+			CoinText(math.floor(math.abs(net) / elapsed * 3600)), 1, 1, 1, 1, 1, 1)
 	end
 end
 
@@ -256,7 +367,7 @@ ns.readouts = {
 		update = function() return CoinText(GetMoney()) end,
 		tooltip = GoldTooltip,
 		hint = "Click: start counting again",
-		click = function() sessionStartMoney = GetMoney() end,
+		click = ResetGold,
 	},
 	bags = {
 		label = "Bag slots",
@@ -669,7 +780,7 @@ function ns:InitInfoBar()
 		buttons[id] = button
 	end
 
-	sessionStartMoney = GetMoney()
+	ResetGold()
 	ResetXP()
 	-- The friends list only arrives when asked for
 	C_FriendList.ShowFriends()

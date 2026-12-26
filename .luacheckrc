@@ -29,6 +29,7 @@ read_globals = {
 
 	"issecretvalue",
 	"geterrorhandler",
+	"Auctionator", -- optional, for item prices
 
 	-- Namespaced APIs and enums
 	"C_Container", "C_Map", "C_NamePlate", "C_PartyInfo",
@@ -84,6 +85,7 @@ read_globals = {
 	"FACTION_BAR_COLORS", "LOCALIZED_CLASS_NAMES_MALE", "PowerBarColor",
 	"RAID_CLASS_COLORS", "FAILED", "INTERRUPTED", "RESET", "YES", "NO", "ACCEPT", "CANCEL",
 	"LOCALIZED_CLASS_NAMES_FEMALE", "ITEM_QUALITY_COLORS", "FRIEND_TAB_FRIENDS",
+	"LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE",
 
 	-- Tooltips, vendors and the info bar's readouts
 	"GameTooltipStatusBar", "GetItemInfo", "IsShiftKeyDown",
