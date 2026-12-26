@@ -338,6 +338,7 @@ local LOGIN_INITS = {
 	{ "minimap", "InitMinimap" },
 	{ "tooltips", "InitTooltips" },
 	{ "vendor", "InitVendor" },
+	{ "waypoints", "InitWaypoints" },
 }
 
 -- Runs one startup step so a failure can't take the later steps down with

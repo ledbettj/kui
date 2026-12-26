@@ -25,4 +25,5 @@ ns.supported = {
 	uifont = true, -- the whole-UI font
 	tooltips = true,
 	vendor = true,
+	waypoints = true, -- /way map pins and routes
 }

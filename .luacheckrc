@@ -13,6 +13,8 @@ ignore = {
 globals = {
 	"KUIDB", -- saved variables
 	"SLASH_KUI1", "SlashCmdList",
+	"SLASH_KUIWAY1", "SLASH_KUIWAY2", "SLASH_KUIWAY3",
+	"KUIWaypointPinMixin", -- the /way map pin template's mixin (Waypoints.xml)
 	"ClickCastFrames", -- Clique's frame registry
 	"GetMinimapShape", -- read by minimap button addons
 	"StaticPopupDialogs",
@@ -32,6 +34,11 @@ read_globals = {
 	"C_Container", "C_Map", "C_NamePlate", "C_PartyInfo",
 	"C_Reputation", "C_Timer",
 	"Enum", "EventUtil", "GameRulesUtil", "Settings",
+
+	-- Map pins (/way)
+	"C_SuperTrack", "UiMapPoint", "CreateVector2D", "CreateFromMixins",
+	"MapCanvasPinMixin", "MapCanvasDataProviderMixin", "WorldMapFrame",
+	"PlaySound", "SOUNDKIT",
 
 	-- Units
 	"UnitAffectingCombat", "UnitCanAssist", "UnitCanAttack", "UnitCastingInfo", "UnitChannelInfo",

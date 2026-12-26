@@ -33,5 +33,7 @@ MenuBar.lua
 Minimap.lua
 Tooltip.lua
 Vendor.lua
+Waypoints.lua
+Waypoints.xml
 
 Config.lua

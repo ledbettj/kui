@@ -50,6 +50,7 @@ Files load in TOC order and share one namespace table, `ns` (the
 | `Frames.lua` | The unit frames and their arrangement |
 | `ActionBars.lua`, `Buffs.lua`, `Nameplates.lua`, `StatusBars.lua`, `Chat.lua`, `MenuBar.lua`, `Minimap.lua`, `Tooltip.lua` | Restyling or replacing parts of Blizzard's UI |
 | `Vendor.lua` | Auto-repair and selling grey items at vendors |
+| `Waypoints.lua`, `Waypoints.xml` | `/way` map pins and routes, and the world map pin template for route stops |
 | `InfoBar.lua` | The info bar with its readouts |
 | `Config.lua` | The settings pages |
 

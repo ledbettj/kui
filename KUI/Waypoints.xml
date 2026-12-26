@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- World map pin for /way route stops; built in KUIWaypointPinMixin:OnLoad (Waypoints.lua) -->
+	<Frame name="KUIWaypointPinTemplate" mixin="KUIWaypointPinMixin" enableMouseMotion="true" enableMouseClicks="false" virtual="true">
+		<Size x="18" y="18"/>
+	</Frame>
+</Ui>

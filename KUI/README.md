@@ -118,6 +118,18 @@ Your own plate, the personal resource display, stays Blizzard's.
 
 - Optionally hides the button column beside the chat windows
 
+## Waypoints
+
+- `/way 35,56` puts Blizzard's map pin at those coordinates in your zone
+  and turns on its arrow; name a zone first (`/way Elwynn 35 56`, or
+  `/way #1429 35 56` by map ID) for somewhere else, and add a label after
+  the coordinates
+- A list such as `/way 35,56; 36,52; 39,61` is a route: the current stop
+  gets the pin and arrow, the later ones numbered dots on the world map,
+  and reaching a stop moves on to the next
+- `/way` lists the route, `/way next` skips a stop, `/way clear` drops it.
+  `/waypoint` works too, and is the only name when TomTom is loaded
+
 ## Customization
 
 Open the settings with `/kui`, or go to Options → AddOns → KUI.
